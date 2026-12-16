@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b50">
+  <meta name="description" content="Kaos sablon custom dengan desain bebas, bahan nyaman, dan pemesanan mudah melalui WhatsApp.">
+  <title>RuangSablon — Kaos Custom untuk Ceritamu</title>
+  <style>
+    :root{
+      --navy:#102b50;--blue:#1764ad;--blue2:#2d83cf;--ink:#172235;
+      --muted:#687588;--line:#e7edf3;--paper:#f5f8fb;--white:#fff;
+      --green:#18a957;--radius:22px;--shadow:0 14px 38px rgba(16,43,80,.09)
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    a{color:inherit;text-decoration:none}.container{width:min(1160px,calc(100% - 40px));margin:auto}
+    .topbar{background:var(--navy);color:#dceaff;text-align:center;padding:9px 15px;font-size:12px;letter-spacing:.2px}
+    header{height:76px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px;letter-spacing:-.8px;color:var(--navy)}
+    .brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#1d75c5,#0d2b52);display:grid;place-items:center;color:white;font-weight:900;font-size:18px}
+    .navlinks{display:flex;gap:28px;color:#5b6879;font-size:14px;font-weight:600}
+    .navlinks a:hover{color:var(--blue)}
+    .navlinks a{display:inline-flex;align-items:center;padding:8px 0}
+    .navlinks a:focus-visible,.cart-btn:focus-visible,.menu-btn:focus-visible,.btn:focus-visible{outline:3px solid #78b8f0;outline-offset:3px}
+    .nav-actions{display:flex;align-items:center;gap:12px}
+    .cart-btn{position:relative;border:1px solid var(--line);background:white;border-radius:13px;padding:10px 14px;color:var(--navy);font-weight:750;display:flex;gap:8px;align-items:center}
+    .cart-count{background:#eaf3fc;color:var(--blue);border-radius:20px;min-width:21px;height:21px;display:grid;place-items:center;font-size:11px}
+    .menu-btn{display:none;border:0;background:none;font-size:24px;color:var(--navy);padding:7px 9px;border-radius:9px}
+    .menu-btn:hover{background:#eef4fa}
+    .hero{background:linear-gradient(115deg,#f5f8fc 0%,#eef5fc 58%,#e7f0fa 100%);overflow:hidden;position:relative}
+    .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;padding:70px 0 76px;min-height:540px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#e2effc;color:#145b9d;padding:8px 13px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+    .eyebrow i{width:7px;height:7px;background:#2d83cf;border-radius:50%}
+    h1{font-size:clamp(42px,5.5vw,68px);line-height:1.02;letter-spacing:-3px;margin:20px 0 18px;color:var(--navy)}
+    h1 span{color:var(--blue)}
+    .hero-copy{font-size:17px;line-height:1.7;color:#596a7e;max-width:500px;margin:0 0 27px}
+    .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{border:0;border-radius:13px;padding:14px 21px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.2s}
+    .btn-primary{background:var(--blue);color:white;box-shadow:0 9px 20px rgba(23,100,173,.2)}
+    .btn-primary:hover{background:#10558f;transform:translateY(-2px)}
+    .btn-light{background:white;color:var(--navy);border:1px solid #dce6f0}
+    .hero-note{display:flex;gap:18px;margin-top:26px;color:#667589;font-size:12px;flex-wrap:wrap}
+    .hero-note span{display:flex;align-items:center;gap:6px}.check{color:#168d58;font-weight:900}
+    .hero-visual{position:relative;min-height:380px;display:grid;place-items:center}
+    .hero-photo{width:min(100%,500px);height:390px;object-fit:cover;border-radius:28px;box-shadow:0 25px 60px rgba(17,44,78,.18)}
+    .price-float{position:absolute;left:-22px;top:25px;background:var(--navy);color:white;border-radius:18px;padding:17px 21px;box-shadow:var(--shadow);transform:rotate(-3deg)}
+    .price-float small{display:block;color:#c7ddf5;font-weight:700;font-size:12px;margin-bottom:4px}
+    .price-float strong{font-size:27px;letter-spacing:-1px}
+    .floating-tag{position:absolute;right:-5px;bottom:28px;background:white;border-radius:15px;padding:14px 17px;box-shadow:var(--shadow);font-weight:800;color:var(--navy);font-size:13px}
+    .floating-tag b{color:var(--green)}
+    .trust-strip{margin-top:-1px;background:var(--navy);color:white}
+    .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0;gap:15px}
+    .trust-item{display:flex;align-items:center;justify-content:center;gap:12px;border-right:1px solid rgba(255,255,255,.18);font-size:13px;color:#e7f1fc}
+    .trust-item:last-child{border:0}.trust-icon{font-size:23px}
+    section{padding:78px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 35px}
+    .section-head h2{font-size:clamp(28px,3.5vw,39px);letter-spacing:-1.5px;color:var(--navy);margin:12px 0}
+    .section-head p{color:var(--muted);line-height:1.65;margin:0}
+    .products{background:#fff}
+    .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px}
+    .product-card{border:1px solid var(--line);border-radius:19px;overflow:hidden;background:white;transition:.22s}
+    .product-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+    .product-image{height:220px;background:#edf2f7;position:relative;overflow:hidden}
+    .product-image img{width:100%;height:100%;object-fit:cover;transition:.4s}
+    .product-card:hover .product-image img{transform:scale(1.04)}
+    .product-badge{position:absolute;top:12px;left:12px;background:white;color:var(--blue);font-size:10px;font-weight:850;padding:7px 10px;border-radius:30px}
+    .product-info{padding:17px}
+    .product-info h3{font-size:15px;margin:0 0 6px;color:var(--navy)}
+    .product-desc{font-size:12px;color:var(--muted);margin:0 0 14px}
+    .price{font-weight:850;color:var(--navy);font-size:18px}
+    .old-price{font-size:11px;color:#9aa5b3;text-decoration:line-through;margin-left:6px}
+    .product-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+    .add-btn{border:0;background:#eaf3fc;color:var(--blue);width:37px;height:37px;border-radius:11px;font-size:22px;font-weight:500}
+    .add-btn:hover{background:var(--blue);color:white}
+    .benefits{background:var(--paper)}
+    .benefit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .benefit{background:white;border:1px solid var(--line);border-radius:18px;padding:25px}
+    .benefit-icon{width:45px;height:45px;border-radius:14px;background:#eaf3fc;display:grid;place-items:center;font-size:22px;margin-bottom:15px}
+    .benefit h3{color:var(--navy);font-size:16px;margin:0 0 8px}
+    .benefit p{color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+    .order-banner{background:linear-gradient(115deg,#102b50,#174e83);color:white;border-radius:25px;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+    .order-banner h2{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.order-banner p{color:#d2e1f2;margin:0;font-size:14px}
+    .order-banner .btn{background:white;color:var(--navy);white-space:nowrap}
+    footer{background:#0c203b;color:#d5e1ef;padding:38px 0 24px}
+    .footer-row{display:flex;justify-content:space-between;gap:25px;align-items:flex-start}
+    .footer-brand{color:white}.footer-copy{font-size:12px;color:#a9bbcf;line-height:1.7;max-width:360px;margin-top:12px}
+    .footer-links{display:flex;gap:22px;font-size:12px;color:#d5e1ef}
+    .copyright{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:18px;color:#8fa4bd;font-size:11px}
+    /* cart drawer */
+    .overlay{position:fixed;inset:0;background:rgba(9,24,43,.48);z-index:50;opacity:0;pointer-events:none;transition:.25s}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;right:0;top:0;height:100%;width:min(440px,100%);background:white;z-index:51;transform:translateX(105%);transition:.28s;display:flex;flex-direction:column;box-shadow:-15px 0 45px rgba(0,0,0,.12)}
+    .drawer.show{transform:translateX(0)}
+    .drawer-head{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .drawer-head h2{font-size:20px;color:var(--navy);margin:0}
+    .close-btn{border:0;background:#f0f4f8;width:35px;height:35px;border-radius:10px;font-size:20px;color:var(--navy)}
+    .cart-items{padding:18px 24px;overflow:auto;flex:1}
+    .empty-cart{text-align:center;color:var(--muted);padding:55px 15px;font-size:14px}
+    .cart-item{display:grid;grid-template-columns:68px 1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+    .cart-item img{width:68px;height:76px;object-fit:cover;border-radius:10px;background:#eef2f6}
+    .cart-item h4{margin:2px 0 5px;font-size:13px;color:var(--navy)}
+    .cart-item small{font-size:11px;color:var(--muted)}
+    .qty{display:flex;align-items:center;gap:10px;margin-top:9px}
+    .qty button{width:24px;height:24px;border:1px solid var(--line);background:white;border-radius:7px;color:var(--navy)}
+    .qty span{font-size:12px;font-weight:800}
+    .remove{border:0;background:none;color:#a1aab5;font-size:17px;align-self:start}
+    .drawer-foot{border-top:1px solid var(--line);padding:20px 24px}
+    .total-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:15px;color:var(--muted)}
+    .total-row strong{font-size:20px;color:var(--navy)}
+    .drawer-foot .btn{width:100%}
+    /* checkout modal */
+    .modal-wrap{position:fixed;inset:0;background:rgba(9,24,43,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+    .modal-wrap.show{display:flex}
+    .modal{background:white;border-radius:22px;width:min(620px,100%);max-height:94vh;overflow:auto;box-shadow:0 25px 70px rgba(0,0,0,.2)}
+    .modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .modal-head h2{margin:0;color:var(--navy);font-size:20px}
+    .checkout-form{padding:23px 25px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:12px;font-weight:750;color:#405168}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #dce4ed;border-radius:10px;padding:12px 13px;outline:none;color:var(--ink);background:white;font-size:13px}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,100,173,.1)}
+    .field textarea{min-height:75px;resize:vertical}
+    .checkout-summary{background:#f5f8fb;border-radius:12px;padding:14px;margin:4px 0 17px;font-size:12px;color:#526176}
+    .checkout-summary strong{display:block;color:var(--navy);font-size:15px;margin-top:5px}
+    .checkout-form .btn{width:100%}
+    .form-note{font-size:10px;color:#8793a2;text-align:center;margin:11px 0 0}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#102b50;color:white;padding:12px 18px;border-radius:12px;font-size:12px;z-index:100;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:900px){.hero-grid{gap:25px}.product-grid{grid-template-columns:repeat(2,1fr)}.hero-photo{height:330px}.price-float{left:-8px}.trust-item{font-size:11px}}
+    @media(max-width:650px){
+      .container{width:min(100% - 30px,520px)}header{height:65px}.navlinks{display:none}.menu-btn{display:block}
+      .brand{font-size:18px}.brand-mark{width:32px;height:32px}.cart-btn{padding:8px 10px;font-size:12px}
+      .nav{position:relative}
+      .navlinks{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;background:#fff;padding:12px 16px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:40;flex-direction:column;gap:2px}
+      .navlinks.open{display:flex}
+      .navlinks a{padding:12px 4px;border-bottom:1px solid #f0f3f6}
+      .navlinks a:last-child{border-bottom:0}
+      .hero-grid{grid-template-columns:1fr;padding:48px 0 55px;gap:30px}.hero-copy{font-size:15px}
+      h1{letter-spacing:-2px}.hero-visual{min-height:280px}.hero-photo{height:280px;width:100%}
+      .price-float{top:10px;left:-5px;padding:12px 15px}.price-float strong{font-size:22px}.floating-tag{right:0;bottom:12px}
+      .trust-grid{grid-template-columns:repeat(2,1fr);padding:17px 0;gap:15px}
+      .trust-item{justify-content:flex-start;padding:4px 8px;border:0;font-size:12px}
+      section{padding:58px 0}.product-grid{gap:12px}.product-image{height:175px}.product-info{padding:13px}.product-info h3{font-size:13px}
+      .price{font-size:16px}.old-price{display:block;margin:3px 0 0}.benefit-grid{grid-template-columns:1fr;gap:12px}
+      .benefit{padding:20px}.order-banner{padding:27px 23px;display:block}.order-banner h2{font-size:25px}.order-banner .btn{margin-top:20px}
+      .footer-row{display:block}.footer-links{margin-top:22px;flex-wrap:wrap}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+      .checkout-form{padding:18px}.modal-head{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">✦ GRATIS DESAIN untuk pemesanan custom · Konsultasi via WhatsApp</div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#"><span class="brand-mark">R</span><span>ruang<span style="color:#2476bd">sablon.</span></span></a>
+      <nav class="navlinks" id="mainNav" aria-label="Navigasi utama">
+        <a href="#produk" onclick="closeMobileMenu()">Produk</a>
+        <a href="#keunggulan" onclick="closeMobileMenu()">Keunggulan</a>
+        <a href="#cara-pesan" onclick="closeMobileMenu()">Cara Pesan</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="cart-btn" type="button" onclick="openCart()" aria-label="Buka keranjang">🛒 Keranjang <span class="cart-count" id="cartCount">0</span></button>
+        <button class="menu-btn" type="button" id="menuToggle" onclick="toggleMobileMenu()" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><i></i> Custom apparel studio</div>
+          <h1>Bikin Kaos.<br><span>Ceritakan Gayamu.</span></h1>
+          <p class="hero-copy">Kaos sablon custom untuk personal, komunitas, bisnis, dan acara spesial. Pilih model, tentukan desain, lalu pesan dengan mudah.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#produk">Belanja Sekarang <span>→</span></a>
+            <button class="btn btn-light" onclick="openCheckoutFromHero()">Konsultasi Pesanan</button>
+          </div>
+          <div class="hero-note"><span><b class="check">✓</b> Bisa satuan</span><span><b class="check">✓</b> Gratis desain</span><span><b class="check">✓</b> Bahan nyaman</span></div>
+        </div>
+        <div class="hero-visual">
+          <div class="price-float"><small>KAOS CUSTOM MULAI</small><strong>Rp79.000</strong></div>
+          <img class="hero-photo" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1100&q=85" alt="Kaos polos berkualitas">
+          <div class="floating-tag">✦ <b>Free</b> konsultasi desain</div>
+        </div>
+      </div>
+    </section>
+    <div class="trust-strip">
+      <div class="container trust-grid">
+        <div class="trust-item"><span class="trust-icon">👕</span> Bahan nyaman dipakai</div>
+        <div class="trust-item"><span class="trust-icon">🎨</span> Desain bebas & custom</div>
+        <div class="trust-item"><span class="trust-icon">📦</span> Pengiriman ke seluruh Indonesia</div>
+        <div class="trust-item"><span class="trust-icon">💬</span> Order mudah via WhatsApp</div>
+      </div>
+    </div>
+
+    <section class="products" id="produk">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Pilihan produk</div>
+          <h2>Temukan Kaos Favoritmu</h2>
+          <p>Pilih produk yang kamu suka. Tambahkan ke keranjang, lengkapi detail pesanan, dan lanjutkan checkout melalui WhatsApp.</p>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <section class="benefits" id="keunggulan">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Kenapa RuangSablon?</div>
+          <h2>Custom Lebih Praktis, Hasil Lebih Berarti</h2>
+          <p>Kami bantu wujudkan ide desainmu menjadi apparel yang siap dipakai bersama.</p>
+        </div>
+        <div class="benefit-grid">
+          <article class="benefit"><div class="benefit-icon">🧵</div><h3>Bahan Pilihan</h3><p>Material nyaman untuk aktivitas harian, komunitas, merchandise, maupun kebutuhan brand.</p></article>
+          <article class="benefit"><div class="benefit-icon">🖌️</div><h3>Desain Gratis</h3><p>Kirim referensi atau konsep desain. Tim kami bantu menyiapkan visual sebelum produksi.</p></article>
+          <article class="benefit"><div class="benefit-icon">🚚</div><h3>Pesan Tanpa Ribet</h3><p>Pilih produk, isi data pembeli, lalu detail pesanan otomatis disiapkan untuk WhatsApp.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-pesan" style="padding-top:25px">
+      <div class="container">
+        <div class="order-banner">
+          <div><h2>Punya ide desain sendiri?</h2><p>Ceritakan kebutuhanmu. Kami bantu dari konsep sampai kaos siap dipakai.</p></div>
+          <button class="btn" onclick="openCheckoutFromHero()">Mulai Pesan <span>→</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <div><a class="brand footer-brand" href="#"><span class="brand-mark">R</span><span>ruang<span style="color:#70b8f4">sablon.</span></span></a><p class="footer-copy">Partner kaos custom untuk ide, komunitas, dan brand kamu. Desain bebas, proses mudah, hasil penuh cerita.</p></div>
+        <div class="footer-links"><a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a><a href="#cara-pesan">Cara Pesan</a><a href="#" onclick="openCheckoutFromHero();return false">Hubungi Kami</a></div>
+      </div>
+      <div class="copyright">© 2026 RuangSablon. Demo landing page toko online.</div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay" onclick="closeCart()"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Keranjang belanja">
+    <div class="drawer-head"><h2>Keranjang Belanja</h2><button class="close-btn" onclick="closeCart()">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="drawer-foot"><div class="total-row"><span>Subtotal</span><strong id="cartTotal">Rp0</strong></div><button class="btn btn-primary" onclick="startCheckout()">Lanjut ke Checkout →</button></div>
+  </aside>
+
+  <div class="modal-wrap" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head"><h2>Data Pemesanan</h2><button class="close-btn" onclick="closeCheckout()">×</button></div>
+      <form class="checkout-form" id="checkoutForm">
+        <div class="form-grid">
+          <div class="field"><label for="buyerName">Nama lengkap *</label><input id="buyerName" name="buyerName" placeholder="Nama penerima" required></div>
+          <div class="field"><label for="buyerPhone">Nomor WhatsApp *</label><input id="buyerPhone" name="buyerPhone" type="tel" placeholder="08xxxxxxxxxx" required></div>
+          <div class="field"><label for="buyerEmail">Email (opsional)</label><input id="buyerEmail" name="buyerEmail" type="email" placeholder="nama@email.com"></div>
+          <div class="field"><label for="buyerCity">Kota / Kabupaten *</label><input id="buyerCity" name="buyerCity" placeholder="Contoh: Surakarta" required></div>
+          <div class="field full"><label for="buyerAddress">Alamat lengkap *</label><textarea id="buyerAddress" name="buyerAddress" placeholder="Nama jalan, nomor rumah, kecamatan, kode pos..." required></textarea></div>
+          <div class="field"><label for="shirtSize">Ukuran kaos *</label><select id="shirtSize" required><option value="">Pilih ukuran</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></select></div>
+          <div class="field"><label for="shirtColor">Warna kaos *</label><select id="shirtColor" required><option value="">Pilih warna</option><option>Hitam</option><option>Putih</option><option>Navy</option><option>Merah</option><option>Abu-abu</option></select></div>
+          <div class="field"><label for="printType">Jenis sablon</label><select id="printType"><option>Rekomendasikan yang terbaik</option><option>DTF</option><option>Plastisol</option><option>Rubber</option><option>Belum tahu</option></select></div>
+          <div class="field"><label for="payment">Metode pembayaran</label><select id="payment"><option>Konfirmasi via WhatsApp</option><option>Transfer bank</option><option>QRIS</option></select></div>
+          <div class="field full"><label for="buyerNote">Catatan pesanan (opsional)</label><textarea id="buyerNote" placeholder="Jumlah, detail desain, deadline, atau permintaan khusus..."></textarea></div>
+        </div>
+        <div class="checkout-summary">Ringkasan belanja <strong id="checkoutTotal">Rp0</strong><span id="checkoutItems"></span></div>
+        <button class="btn btn-primary" type="submit">Kirim Pesanan via WhatsApp <span>↗</span></button>
+        <p class="form-note">Dengan melanjutkan, detail pesanan akan dibuka di WhatsApp untuk konfirmasi admin. Belum ada pembayaran otomatis di demo ini.</p>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // GANTI nomor berikut dengan nomor WhatsApp bisnis. Gunakan format internasional tanpa + atau spasi.
+    const WHATSAPP_NUMBER = "6281234567890";
+
+    const products = [
+      {id:1,name:"Kaos Basic Cotton",desc:"Kaos daily wear · bahan nyaman",price:79000,old:99000,badge:"Best Seller",image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80"},
+      {id:2,name:"Kaos Oversize",desc:"Potongan loose fit · gaya streetwear",price:99000,old:119000,badge:"Favorit",image:"https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=700&q=80"},
+      {id:3,name:"Kaos Custom Sablon",desc:"Bebas desain · cocok untuk komunitas",price:89000,old:109000,badge:"Custom",image:"https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=700&q=80"},
+      {id:4,name:"Kaos Premium",desc:"Tampilan clean · bahan pilihan",price:119000,old:139000,badge:"Premium",image:"https://images.unsplash.com/photo-1527719327859-c6ce80353573?auto=format&fit=crop&w=700&q=80"},
+      {id:5,name:"Kaos Raglan",desc:"Model sporty · nyaman untuk aktivitas",price:95000,old:115000,badge:"Sporty",image:"https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80"},
+      {id:6,name:"Kaos Polos Hitam",desc:"Warna versatile · mudah dipadukan",price:69000,old:85000,badge:"Essential",image:"https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=700&q=80"},
+      {id:7,name:"Kaos Typography",desc:"Desain tulisan · gaya minimalis",price:89000,old:105000,badge:"Graphic",image:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=700&q=80"},
+      {id:8,name:"Kaos Komunitas",desc:"Cocok untuk gathering dan event",price:85000,old:100000,badge:"Komunitas",image:"https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=700&q=80"},
+      {id:9,name:"Kaos Streetwear",desc:"Tampilan kasual · karakter lebih bold",price:109000,old:129000,badge:"Streetwear",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80"},
+      {id:10,name:"Kaos Couple",desc:"Pilihan serasi untuk pasangan",price:159000,old:189000,badge:"Bundle",image:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80"}
+    ];
+    let cart = [];
+    const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+    function renderProducts(){
+      document.getElementById("productGrid").innerHTML = products.map(p=>`
+        <article class="product-card">
+          <div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="product-badge">${p.badge}</span></div>
+          <div class="product-info"><h3>${p.name}</h3><p class="product-desc">${p.desc}</p>
+            <div><span class="price">${rupiah(p.price)}</span><span class="old-price">${rupiah(p.old)}</span></div>
+            <div class="product-bottom"><span style="font-size:11px;color:#8491a1">Harga per pcs</span><button class="add-btn" onclick="addToCart(${p.id})" aria-label="Tambah ${p.name}">+</button></div>
+          </div>
+        </article>`).join("");
+    }
+    function addToCart(id){
+      const found=cart.find(x=>x.id===id);
+      if(found) found.qty++; else cart.push({...products.find(p=>p.id===id),qty:1});
+      renderCart();toast("Produk ditambahkan ke keranjang");
+    }
+    function changeQty(id,delta){
+      const item=cart.find(x=>x.id===id);if(!item)return;
+      item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+      renderCart();
+    }
+    function removeItem(id){cart=cart.filter(x=>x.id!==id);renderCart()}
+    function total(){return cart.reduce((s,x)=>s+x.price*x.qty,0)}
+    function renderCart(){
+      document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+      document.getElementById("cartTotal").textContent=rupiah(total());
+      const area=document.getElementById("cartItems");
+      if(!cart.length){area.innerHTML='<div class="empty-cart"><div style="font-size:38px;margin-bottom:12px">🛍️</div>Keranjangmu masih kosong.<br>Yuk, pilih kaos favoritmu!</div>'}
+      else area.innerHTML=cart.map(x=>`<div class="cart-item">
+        <img src="${x.image}" alt="${x.name}">
+        <div><h4>${x.name}</h4><small>${rupiah(x.price)} / pcs</small>
+          <div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${x.id},1)">+</button></div>
+        </div><button class="remove" onclick="removeItem(${x.id})" aria-label="Hapus">×</button>
+      </div>`).join("");
+      document.getElementById("checkoutTotal").textContent=rupiah(total());
+      document.getElementById("checkoutItems").textContent=cart.map(x=>`${x.name} (${x.qty} pcs)`).join(" · ");
+    }
+    function toggleMobileMenu(){
+      const nav=document.getElementById("mainNav");
+      const btn=document.getElementById("menuToggle");
+      const isOpen=nav.classList.toggle("open");
+      btn.setAttribute("aria-expanded",String(isOpen));
+      btn.setAttribute("aria-label",isOpen?"Tutup menu":"Buka menu");
+      btn.textContent=isOpen?"×":"☰";
+    }
+    function closeMobileMenu(){
+      const nav=document.getElementById("mainNav");
+      const btn=document.getElementById("menuToggle");
+      nav.classList.remove("open");
+      btn.setAttribute("aria-expanded","false");
+      btn.setAttribute("aria-label","Buka menu");
+      btn.textContent="☰";
+    }
+    document.addEventListener("click",function(e){
+      const nav=document.getElementById("mainNav");
+      const btn=document.getElementById("menuToggle");
+      if(nav && btn && !nav.contains(e.target) && !btn.contains(e.target)) closeMobileMenu();
+    });
+    function openCart(){document.getElementById("overlay").classList.add("show");document.getElementById("cartDrawer").classList.add("show")}
+    function closeCart(){document.getElementById("overlay").classList.remove("show");document.getElementById("cartDrawer").classList.remove("show")}
+    function startCheckout(){
+      if(!cart.length){toast("Keranjang masih kosong");return}
+      closeCart();document.getElementById("checkoutModal").classList.add("show");
+    }
+    function openCheckoutFromHero(){
+      if(!cart.length){
+        const text="Halo RuangSablon, saya ingin konsultasi tentang kaos custom. Mohon info produk, harga, dan proses pemesanan.";
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,"_blank");
+        return;
+      }
+      startCheckout();
+    }
+    function closeCheckout(){document.getElementById("checkoutModal").classList.remove("show")}
+    function toast(message){
+      const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");
+      clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
+    }
+    document.getElementById("checkoutForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!cart.length){closeCheckout();toast("Keranjang masih kosong");return}
+      const val=id=>document.getElementById(id).value.trim();
+      const lines=cart.map((x,i)=>`${i+1}. ${x.name} — ${x.qty} pcs x ${rupiah(x.price)} = ${rupiah(x.qty*x.price)}`).join("\n");
+      const message=`Halo RuangSablon, saya ingin memesan:\n\n${lines}\n\n*Subtotal: ${rupiah(total())}*\n\n*DATA PEMBELI*\nNama: ${val("buyerName")}\nWhatsApp: ${val("buyerPhone")}\nEmail: ${val("buyerEmail")||"-"}\nKota: ${val("buyerCity")}\nAlamat: ${val("buyerAddress")}\nUkuran: ${val("shirtSize")}\nWarna: ${val("shirtColor")}\nJenis sablon: ${val("printType")}\nPembayaran: ${val("payment")}\nCatatan: ${val("buyerNote")||"-"}\n\nMohon info ketersediaan, ongkir, dan proses selanjutnya. Terima kasih.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank");
+    });
+    document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout()});
+    renderProducts();renderCart();
+  </script>
+</body>
+</html>
