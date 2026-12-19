@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b50">
+  <meta name="description" content="Halaman admin RuangSablon untuk mengelola katalog produk kaos custom.">
+  <title>Admin Produk — RuangSablon</title>
+  <link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-nav">
+      <div class="admin-brand-wrap">
+        <a class="brand" href="/">
+          <span class="brand-mark">R</span>
+          <span>ruang<span class="brand-accent">sablon.</span></span>
+        </a>
+        <span class="role-label">Admin Produk</span>
+      </div>
+      <div class="admin-nav-actions">
+        <a class="btn btn-light btn-sm" href="/">← Lihat Toko</a>
+        <div id="userControls" class="user-controls" hidden>
+          <span id="userEmail" class="user-email"></span>
+          <button id="logoutBtn" class="btn btn-light btn-sm" type="button">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Loading state -->
+    <section id="loadingView" class="state-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Memeriksa sesi login admin...</p>
+    </section>
+
+    <!-- Login state -->
+    <section id="loginView" class="state-card auth-card" hidden>
+      <div class="brand-mark brand-mark-lg">R</div>
+      <h1>Panel Admin RuangSablon</h1>
+      <p>Masuk dengan akun Google admin untuk menambah, mengubah, dan menghapus produk pada katalog toko.</p>
+      <button id="loginBtn" class="btn btn-primary btn-block" type="button">
+        Masuk dengan Google
+      </button>
+      <p id="loginError" class="inline-error" hidden></p>
+    </section>
+
+    <!-- Unauthorized state -->
+    <section id="unauthorizedView" class="state-card auth-card" hidden>
+      <div class="status-icon status-icon-warn" aria-hidden="true">!</div>
+      <h1>Akses Ditolak</h1>
+      <p>Akun <strong id="unauthEmail"></strong> tidak memiliki izin admin untuk mengelola produk RuangSablon.</p>
+      <div class="state-actions">
+        <button id="switchAccountBtn" class="btn btn-primary" type="button">Ganti Akun Google</button>
+        <a class="btn btn-light" href="/">Kembali ke Toko</a>
+      </div>
+    </section>
+
+    <!-- Dashboard state -->
+    <section id="dashboardView" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Manajemen Produk</h1>
+          <p>Kelola daftar kaos yang tampil di halaman utama toko secara langsung.</p>
+        </div>
+        <div class="head-actions">
+          <button id="seedBtn" class="btn btn-light" type="button" hidden>Muat 10 Produk Awal</button>
+          <button id="refreshBtn" class="btn btn-light" type="button">Muat Ulang</button>
+          <button id="addProductBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Produk</span>
+          <strong id="kpiTotal" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Aktif di Toko</span>
+          <strong id="kpiActive" class="kpi-value kpi-green">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Nonaktif / Draft</span>
+          <strong id="kpiInactive" class="kpi-value kpi-muted">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Rentang Harga</span>
+          <strong id="kpiRange" class="kpi-value kpi-sm">—</strong>
+        </article>
+      </div>
+
+      <section class="panel">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="searchInput" type="search" placeholder="Cari nama, deskripsi, atau label..." aria-label="Cari produk">
+          </div>
+          <div class="filter-wrap">
+            <select id="statusFilter" aria-label="Filter status produk">
+              <option value="all">Semua status</option>
+              <option value="active">Aktif</option>
+              <option value="inactive">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tableWrap" class="table-wrap">
+          <table class="product-table">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th>Label</th>
+                <th>Harga</th>
+                <th>Urutan</th>
+                <th>Status</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <h3>Belum ada produk ditemukan</h3>
+          <p id="emptyStateText">Klik "+ Tambah Produk" untuk membuat produk baru, atau muat 10 produk awal bawaan toko.</p>
+          <div class="state-actions">
+            <button id="emptySeedBtn" class="btn btn-light" type="button">Muat 10 Produk Awal</button>
+            <button id="emptyAddBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Create / Edit Modal -->
+  <div id="productModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Tambah Produk Baru</h2>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Tutup form">×</button>
+      </div>
+      <form id="productForm" class="modal-form" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="prodName">Nama produk *</label>
+            <input id="prodName" name="name" maxlength="100" placeholder="Contoh: Kaos Heavyweight Cotton" required>
+          </div>
+
+          <div class="field full">
+            <label for="prodDesc">Deskripsi singkat *</label>
+            <textarea id="prodDesc" name="desc" maxlength="240" placeholder="Contoh: Kaos daily wear · bahan nyaman" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="prodPrice">Harga jual (Rp) *</label>
+            <input id="prodPrice" name="price" type="number" min="0" max="100000000" step="1000" placeholder="79000" required>
+          </div>
+
+          <div class="field">
+            <label for="prodOldPrice">Harga coret / lama (Rp)</label>
+            <input id="prodOldPrice" name="oldPrice" type="number" min="0" max="100000000" step="1000" placeholder="99000 (opsional)">
+          </div>
+
+          <div class="field">
+            <label for="prodBadge">Label / Badge *</label>
+            <input id="prodBadge" name="badge" maxlength="40" list="badgeSuggestions" placeholder="Best Seller" required>
+            <datalist id="badgeSuggestions">
+              <option value="Best Seller"></option>
+              <option value="Favorit"></option>
+              <option value="Custom"></option>
+              <option value="Premium"></option>
+              <option value="Essential"></option>
+              <option value="Komunitas"></option>
+              <option value="Streetwear"></option>
+              <option value="Bundle"></option>
+            </datalist>
+          </div>
+
+          <div class="field">
+            <label for="prodSortOrder">Urutan tampil</label>
+            <input id="prodSortOrder" name="sortOrder" type="number" min="0" max="10000" step="1" placeholder="1 (opsional)">
+          </div>
+
+          <div class="field full">
+            <label for="prodImage">URL gambar produk (https://) *</label>
+            <input id="prodImage" name="image" type="url" maxlength="500" placeholder="https://images.unsplash.com/..." required>
+          </div>
+
+          <div class="field full">
+            <div class="preview-box">
+              <img id="imagePreview" alt="Pratinjau gambar produk" hidden>
+              <span id="previewPlaceholder">Pratinjau gambar akan muncul di sini setelah URL HTTPS dimasukkan.</span>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label class="toggle-row" for="prodActive">
+              <input id="prodActive" name="active" type="checkbox" checked>
+              <span>Tampilkan produk ini di halaman utama toko</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="formErrorBox" class="form-errors" hidden></div>
+
+        <div class="modal-actions">
+          <button id="cancelModalBtn" class="btn btn-light" type="button">Batal</button>
+          <button id="saveProductBtn" class="btn btn-primary" type="submit">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="deleteTitle" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2 id="deleteTitle">Hapus Produk?</h2>
+        <button id="closeDeleteBtn" class="close-btn" type="button" aria-label="Tutup dialog">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Produk <strong id="deleteProductName"></strong> akan dihapus secara permanen dari katalog toko.</p>
+        <div class="modal-actions">
+          <button id="cancelDeleteBtn" class="btn btn-light" type="button">Batal</button>
+          <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/assets/admin.js"></script>
+</body>
+</html>

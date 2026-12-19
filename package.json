@@ -1,0 +1,20 @@
+{
+  "name": "ruangsablon-webkaos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check scripts/build-static.mjs && node --check public/firebase-client.js && node --check public/store.js && node --check public/admin.js",
+    "build:vercel": "node scripts/build-static.mjs",
+    "lint": "node --check server.js && node --check scripts/build-static.mjs && node --check public/firebase-client.js && node --check public/store.js && node --check public/admin.js && eslint firestore.rules"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}

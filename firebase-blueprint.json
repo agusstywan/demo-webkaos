@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A t-shirt product displayed on the RuangSablon storefront and managed via the Admin dashboard.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the product.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "desc": {
+          "type": "string",
+          "description": "Short product description shown on the card.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "price": {
+          "type": "integer",
+          "description": "Selling price in IDR (0 to 100000000)."
+        },
+        "oldPrice": {
+          "type": "integer",
+          "description": "Optional strikethrough comparison price in IDR (0 to 100000000)."
+        },
+        "badge": {
+          "type": "string",
+          "description": "Short badge label shown on the product image.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "image": {
+          "type": "string",
+          "format": "uri",
+          "description": "HTTPS URL to the product image.",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://[^\\s]+$"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is visible on the public storefront."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Optional display ordering index (0 to 10000)."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the admin who created the product (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "desc",
+        "price",
+        "badge",
+        "image",
+        "active",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the granted admin user.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role value locked to admin."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the bootstrapped admin who created this entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of active products; full CRUD restricted to verified admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role grants readable by the user or bootstrapped owner, writable only by the bootstrapped owner."
+    }
+  }
+}

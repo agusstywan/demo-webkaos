@@ -238,7 +238,7 @@
     <div class="container">
       <div class="footer-row">
         <div><a class="brand footer-brand" href="#"><span class="brand-mark">R</span><span>ruang<span style="color:#70b8f4">sablon.</span></span></a><p class="footer-copy">Partner kaos custom untuk ide, komunitas, dan brand kamu. Desain bebas, proses mudah, hasil penuh cerita.</p></div>
-        <div class="footer-links"><a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a><a href="#cara-pesan">Cara Pesan</a><a href="#" onclick="openCheckoutFromHero();return false">Hubungi Kami</a></div>
+        <div class="footer-links"><a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a><a href="#cara-pesan">Cara Pesan</a><a href="#" onclick="openCheckoutFromHero();return false">Hubungi Kami</a><a href="/admin">Admin</a></div>
       </div>
       <div class="copyright">© 2026 RuangSablon. Demo landing page toko online.</div>
     </div>
@@ -275,110 +275,6 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script>
-    // GANTI nomor berikut dengan nomor WhatsApp bisnis. Gunakan format internasional tanpa + atau spasi.
-    const WHATSAPP_NUMBER = "6281234567890";
-
-    const products = [
-      {id:1,name:"Kaos Basic Cotton",desc:"Kaos daily wear · bahan nyaman",price:79000,old:99000,badge:"Best Seller",image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80"},
-      {id:2,name:"Kaos Oversize",desc:"Potongan loose fit · gaya streetwear",price:99000,old:119000,badge:"Favorit",image:"https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=700&q=80"},
-      {id:3,name:"Kaos Custom Sablon",desc:"Bebas desain · cocok untuk komunitas",price:89000,old:109000,badge:"Custom",image:"https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=700&q=80"},
-      {id:4,name:"Kaos Premium",desc:"Tampilan clean · bahan pilihan",price:119000,old:139000,badge:"Premium",image:"https://images.unsplash.com/photo-1527719327859-c6ce80353573?auto=format&fit=crop&w=700&q=80"},
-      {id:5,name:"Kaos Raglan",desc:"Model sporty · nyaman untuk aktivitas",price:95000,old:115000,badge:"Sporty",image:"https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80"},
-      {id:6,name:"Kaos Polos Hitam",desc:"Warna versatile · mudah dipadukan",price:69000,old:85000,badge:"Essential",image:"https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=700&q=80"},
-      {id:7,name:"Kaos Typography",desc:"Desain tulisan · gaya minimalis",price:89000,old:105000,badge:"Graphic",image:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=700&q=80"},
-      {id:8,name:"Kaos Komunitas",desc:"Cocok untuk gathering dan event",price:85000,old:100000,badge:"Komunitas",image:"https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=700&q=80"},
-      {id:9,name:"Kaos Streetwear",desc:"Tampilan kasual · karakter lebih bold",price:109000,old:129000,badge:"Streetwear",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80"},
-      {id:10,name:"Kaos Couple",desc:"Pilihan serasi untuk pasangan",price:159000,old:189000,badge:"Bundle",image:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80"}
-    ];
-    let cart = [];
-    const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
-    function renderProducts(){
-      document.getElementById("productGrid").innerHTML = products.map(p=>`
-        <article class="product-card">
-          <div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="product-badge">${p.badge}</span></div>
-          <div class="product-info"><h3>${p.name}</h3><p class="product-desc">${p.desc}</p>
-            <div><span class="price">${rupiah(p.price)}</span><span class="old-price">${rupiah(p.old)}</span></div>
-            <div class="product-bottom"><span style="font-size:11px;color:#8491a1">Harga per pcs</span><button class="add-btn" onclick="addToCart(${p.id})" aria-label="Tambah ${p.name}">+</button></div>
-          </div>
-        </article>`).join("");
-    }
-    function addToCart(id){
-      const found=cart.find(x=>x.id===id);
-      if(found) found.qty++; else cart.push({...products.find(p=>p.id===id),qty:1});
-      renderCart();toast("Produk ditambahkan ke keranjang");
-    }
-    function changeQty(id,delta){
-      const item=cart.find(x=>x.id===id);if(!item)return;
-      item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
-      renderCart();
-    }
-    function removeItem(id){cart=cart.filter(x=>x.id!==id);renderCart()}
-    function total(){return cart.reduce((s,x)=>s+x.price*x.qty,0)}
-    function renderCart(){
-      document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
-      document.getElementById("cartTotal").textContent=rupiah(total());
-      const area=document.getElementById("cartItems");
-      if(!cart.length){area.innerHTML='<div class="empty-cart"><div style="font-size:38px;margin-bottom:12px">🛍️</div>Keranjangmu masih kosong.<br>Yuk, pilih kaos favoritmu!</div>'}
-      else area.innerHTML=cart.map(x=>`<div class="cart-item">
-        <img src="${x.image}" alt="${x.name}">
-        <div><h4>${x.name}</h4><small>${rupiah(x.price)} / pcs</small>
-          <div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${x.id},1)">+</button></div>
-        </div><button class="remove" onclick="removeItem(${x.id})" aria-label="Hapus">×</button>
-      </div>`).join("");
-      document.getElementById("checkoutTotal").textContent=rupiah(total());
-      document.getElementById("checkoutItems").textContent=cart.map(x=>`${x.name} (${x.qty} pcs)`).join(" · ");
-    }
-    function toggleMobileMenu(){
-      const nav=document.getElementById("mainNav");
-      const btn=document.getElementById("menuToggle");
-      const isOpen=nav.classList.toggle("open");
-      btn.setAttribute("aria-expanded",String(isOpen));
-      btn.setAttribute("aria-label",isOpen?"Tutup menu":"Buka menu");
-      btn.textContent=isOpen?"×":"☰";
-    }
-    function closeMobileMenu(){
-      const nav=document.getElementById("mainNav");
-      const btn=document.getElementById("menuToggle");
-      nav.classList.remove("open");
-      btn.setAttribute("aria-expanded","false");
-      btn.setAttribute("aria-label","Buka menu");
-      btn.textContent="☰";
-    }
-    document.addEventListener("click",function(e){
-      const nav=document.getElementById("mainNav");
-      const btn=document.getElementById("menuToggle");
-      if(nav && btn && !nav.contains(e.target) && !btn.contains(e.target)) closeMobileMenu();
-    });
-    function openCart(){document.getElementById("overlay").classList.add("show");document.getElementById("cartDrawer").classList.add("show")}
-    function closeCart(){document.getElementById("overlay").classList.remove("show");document.getElementById("cartDrawer").classList.remove("show")}
-    function startCheckout(){
-      if(!cart.length){toast("Keranjang masih kosong");return}
-      closeCart();document.getElementById("checkoutModal").classList.add("show");
-    }
-    function openCheckoutFromHero(){
-      if(!cart.length){
-        const text="Halo RuangSablon, saya ingin konsultasi tentang kaos custom. Mohon info produk, harga, dan proses pemesanan.";
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,"_blank");
-        return;
-      }
-      startCheckout();
-    }
-    function closeCheckout(){document.getElementById("checkoutModal").classList.remove("show")}
-    function toast(message){
-      const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");
-      clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
-    }
-    document.getElementById("checkoutForm").addEventListener("submit",function(e){
-      e.preventDefault();
-      if(!cart.length){closeCheckout();toast("Keranjang masih kosong");return}
-      const val=id=>document.getElementById(id).value.trim();
-      const lines=cart.map((x,i)=>`${i+1}. ${x.name} — ${x.qty} pcs x ${rupiah(x.price)} = ${rupiah(x.qty*x.price)}`).join("\n");
-      const message=`Halo RuangSablon, saya ingin memesan:\n\n${lines}\n\n*Subtotal: ${rupiah(total())}*\n\n*DATA PEMBELI*\nNama: ${val("buyerName")}\nWhatsApp: ${val("buyerPhone")}\nEmail: ${val("buyerEmail")||"-"}\nKota: ${val("buyerCity")}\nAlamat: ${val("buyerAddress")}\nUkuran: ${val("shirtSize")}\nWarna: ${val("shirtColor")}\nJenis sablon: ${val("printType")}\nPembayaran: ${val("payment")}\nCatatan: ${val("buyerNote")||"-"}\n\nMohon info ketersediaan, ongkir, dan proses selanjutnya. Terima kasih.`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank");
-    });
-    document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout()});
-    renderProducts();renderCart();
-  </script>
+  <script type="module" src="/assets/store.js"></script>
 </body>
 </html>

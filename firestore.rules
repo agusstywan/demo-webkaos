@@ -1,0 +1,157 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Helpers ----
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'agosst7@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name',
+          'desc',
+          'price',
+          'badge',
+          'image',
+          'active',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'desc',
+          'price',
+          'oldPrice',
+          'badge',
+          'image',
+          'active',
+          'sortOrder',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.desc is string
+        && data.desc.size() >= 1
+        && data.desc.size() <= 240
+        && data.price is int
+        && data.price >= 0
+        && data.price <= 100000000
+        && (!('oldPrice' in data) || data.oldPrice == null || (data.oldPrice is int && data.oldPrice >= 0 && data.oldPrice <= 100000000))
+        && data.badge is string
+        && data.badge.size() >= 1
+        && data.badge.size() <= 40
+        && data.image is string
+        && data.image.size() >= 10
+        && data.image.size() <= 500
+        && data.image.matches('^https://[^\\s]+$')
+        && data.active is bool
+        && (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000))
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.addedBy is string
+        && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Collections ----
+    match /products/{productId} {
+      // Public storefront can read only active products; verified admins can read all.
+      allow get: if isValidId(productId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+
+      // Create: Auth -> Static Validation -> Relational/Role Check
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      // Update: Validation Blueprint wraps entire logic; action-based affectedKeys allowlists
+      allow update: if isValidProduct(incoming())
+        && isVerifiedUser()
+        && isValidId(productId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'desc', 'price', 'oldPrice', 'badge', 'image', 'active', 'sortOrder', 'updatedAt'
+          ]) && isAdmin())
+          || (incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) && isAdmin())
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId)
+        && isVerifiedUser()
+        && (request.auth.uid == userId || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isBootstrappedAdmin()
+        && isValidId(userId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isBootstrappedAdmin()
+        && isValidId(userId);
+    }
+  }
+}
