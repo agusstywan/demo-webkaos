@@ -1,9 +1,11 @@
 import {
   initFirebase,
   collection,
+  doc,
   query,
   where,
   limit,
+  getDoc,
   getDocs,
   handleFirestoreError,
   OperationType,
@@ -11,14 +13,24 @@ import {
   safeImageUrl,
   sortProducts,
   isQuotaError,
+  SEED_PRODUCTS,
+  DEFAULT_CONTACT,
+  normalizeWhatsapp,
+  formatWhatsappDisplay,
+  buildMapsUrl,
+  buildSocialUrl,
 } from '/assets/firebase-client.js';
 
-// GANTI nomor berikut dengan nomor WhatsApp bisnis. Gunakan format internasional tanpa + atau spasi.
-const WHATSAPP_NUMBER = '6281234567890';
 const FALLBACK_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'%3E%3Crect fill='%23eef2f7' width='600' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238491a1' font-family='sans-serif' font-size='20'%3EGambar tidak tersedia%3C/text%3E%3C/svg%3E";
 
-let products = [];
+const DEMO_FALLBACK_PRODUCTS = SEED_PRODUCTS.map((item, idx) => ({
+  id: `demo-${idx + 1}`,
+  ...item,
+}));
+
+let activeContact = { ...DEFAULT_CONTACT };
+let products = [...DEMO_FALLBACK_PRODUCTS];
 let cart = [];
 let toastTimer = null;
 
@@ -36,6 +48,48 @@ function toast(message) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function renderContact(data) {
+  activeContact = {
+    ...DEFAULT_CONTACT,
+    ...data,
+    whatsapp: normalizeWhatsapp(data?.whatsapp || DEFAULT_CONTACT.whatsapp),
+  };
+
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+  const setHref = (id, url) => {
+    const el = document.getElementById(id);
+    if (el) el.href = url;
+  };
+
+  setText('contactStoreName', activeContact.storeName);
+  setText('contactAddress', activeContact.address);
+  setText('contactMapsName', activeContact.mapsName);
+  setHref(
+    'contactMapsLink',
+    buildMapsUrl(activeContact.mapsName, activeContact.address, activeContact.mapsUrl)
+  );
+
+  setText('contactWhatsapp', formatWhatsappDisplay(activeContact.whatsapp));
+  setHref(
+    'contactWhatsappLink',
+    `https://wa.me/${activeContact.whatsapp}?text=${encodeURIComponent(
+      `Halo ${activeContact.storeName}, saya ingin bertanya tentang kaos custom.`
+    )}`
+  );
+
+  setText('contactInstagram', activeContact.instagram);
+  setHref('contactInstagramLink', buildSocialUrl('instagram', activeContact.instagram));
+
+  setText('contactTiktok', activeContact.tiktok);
+  setHref('contactTiktokLink', buildSocialUrl('tiktok', activeContact.tiktok));
+
+  setText('contactFacebook', activeContact.facebook);
+  setHref('contactFacebookLink', buildSocialUrl('facebook', activeContact.facebook));
 }
 
 function setStoreMessage(title, subtitle, showAdminLink = false) {
@@ -273,9 +327,12 @@ function startCheckout() {
 
 function openCheckoutFromHero() {
   if (!cart.length) {
-    const text =
-      'Halo RuangSablon, saya ingin konsultasi tentang kaos custom. Mohon info produk, harga, dan proses pemesanan.';
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    const text = `Halo ${activeContact.storeName}, saya ingin konsultasi tentang kaos custom. Mohon info produk, harga, dan proses pemesanan.`;
+    window.open(
+      `https://wa.me/${activeContact.whatsapp}?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener'
+    );
     return;
   }
   startCheckout();
@@ -285,35 +342,53 @@ function closeCheckout() {
   document.getElementById('checkoutModal')?.classList.remove('show');
 }
 
-async function loadPublicProducts() {
-  setStoreMessage('Memuat katalog produk...', 'Mohon tunggu sebentar.');
+async function loadPublicData() {
+  // Show ready-to-demo catalog & default contact immediately while live Firestore data loads
+  renderProducts();
+  renderContact(DEFAULT_CONTACT);
+
   try {
     const { db } = await initFirebase();
-    const q = query(collection(db, 'products'), where('active', '==', true), limit(50));
-    const snap = await getDocs(q);
-    products = sortProducts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderProducts();
-  } catch (error) {
-    if (isQuotaError(error)) {
-      setStoreMessage(
-        'Batas harian database tercapai',
-        'Kuota baca harian Firestore telah tercapai dan akan direset besok.'
-      );
-      return;
-    }
-    setStoreMessage(
-      'Gagal memuat produk',
-      'Terjadi kendala saat mengambil daftar produk. Silakan muat ulang halaman.'
+
+    const productsPromise = getDocs(
+      query(collection(db, 'products'), where('active', '==', true), limit(50))
     );
-    try {
-      handleFirestoreError(error, OperationType.LIST, 'products');
-    } catch {
-      // Structured error already logged to console
+    const contactPromise = getDoc(doc(db, 'settings', 'contact'));
+
+    const [productsRes, contactRes] = await Promise.allSettled([productsPromise, contactPromise]);
+
+    if (productsRes.status === 'fulfilled') {
+      const liveProducts = sortProducts(
+        productsRes.value.docs.map((d) => ({ id: d.id, ...d.data() }))
+      );
+      if (liveProducts.length > 0) {
+        products = liveProducts;
+        renderProducts();
+      }
+    } else if (!isQuotaError(productsRes.reason)) {
+      try {
+        handleFirestoreError(productsRes.reason, OperationType.LIST, 'products');
+      } catch {
+        // Structured error already logged
+      }
     }
+
+    if (contactRes.status === 'fulfilled') {
+      if (contactRes.value.exists()) {
+        renderContact(contactRes.value.data());
+      }
+    } else if (!isQuotaError(contactRes.reason)) {
+      try {
+        handleFirestoreError(contactRes.reason, OperationType.GET, 'settings/contact');
+      } catch {
+        // Structured error already logged
+      }
+    }
+  } catch (error) {
+    console.warn('Menggunakan data demo bawaan karena layanan data belum merespons.', error);
   }
 }
 
-// Expose UI controls for existing header/drawer/modal elements
 window.openCart = openCart;
 window.closeCart = closeCart;
 window.startCheckout = startCheckout;
@@ -345,9 +420,13 @@ document.getElementById('checkoutForm')?.addEventListener('submit', (e) => {
   const lines = cart
     .map((x, i) => `${i + 1}. ${x.name} — ${x.qty} pcs x ${rupiah(x.price)} = ${rupiah(x.qty * x.price)}`)
     .join('\n');
-  const message = `Halo RuangSablon, saya ingin memesan:\n\n${lines}\n\n*Subtotal: ${rupiah(total())}*\n\n*DATA PEMBELI*\nNama: ${val('buyerName')}\nWhatsApp: ${val('buyerPhone')}\nEmail: ${val('buyerEmail') || '-'}\nKota: ${val('buyerCity')}\nAlamat: ${val('buyerAddress')}\nUkuran: ${val('shirtSize')}\nWarna: ${val('shirtColor')}\nJenis sablon: ${val('printType')}\nPembayaran: ${val('payment')}\nCatatan: ${val('buyerNote') || '-'}\n\nMohon info ketersediaan, ongkir, dan proses selanjutnya. Terima kasih.`;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+  const message = `Halo ${activeContact.storeName}, saya ingin memesan:\n\n${lines}\n\n*Subtotal: ${rupiah(total())}*\n\n*DATA PEMBELI*\nNama: ${val('buyerName')}\nWhatsApp: ${val('buyerPhone')}\nEmail: ${val('buyerEmail') || '-'}\nKota: ${val('buyerCity')}\nAlamat: ${val('buyerAddress')}\nUkuran: ${val('shirtSize')}\nWarna: ${val('shirtColor')}\nJenis sablon: ${val('printType')}\nPembayaran: ${val('payment')}\nCatatan: ${val('buyerNote') || '-'}\n\nMohon info ketersediaan, ongkir, dan proses selanjutnya. Terima kasih.`;
+  window.open(
+    `https://wa.me/${activeContact.whatsapp}?text=${encodeURIComponent(message)}`,
+    '_blank',
+    'noopener'
+  );
 });
 
 renderCart();
-loadPublicProducts();
+loadPublicData();

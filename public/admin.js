@@ -8,8 +8,10 @@ import {
   doc,
   query,
   limit,
+  getDoc,
   getDocs,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   writeBatch,
@@ -20,8 +22,11 @@ import {
   rupiah,
   safeImageUrl,
   validateProductInput,
+  validateContactInput,
   sortProducts,
   SEED_PRODUCTS,
+  DEFAULT_CONTACT,
+  formatWhatsappDisplay,
 } from '/assets/firebase-client.js';
 
 const FALLBACK_SVG =
@@ -32,6 +37,15 @@ const el = {
   loginView: document.getElementById('loginView'),
   unauthorizedView: document.getElementById('unauthorizedView'),
   dashboardView: document.getElementById('dashboardView'),
+  dashboardTitle: document.getElementById('dashboardTitle'),
+  dashboardSubtitle: document.getElementById('dashboardSubtitle'),
+  productHeadActions: document.getElementById('productHeadActions'),
+  tabProducts: document.getElementById('tabProducts'),
+  tabContact: document.getElementById('tabContact'),
+  productsTabPanel: document.getElementById('productsTabPanel'),
+  contactTabPanel: document.getElementById('contactTabPanel'),
+  demoNotice: document.getElementById('demoNotice'),
+  noticeSeedBtn: document.getElementById('noticeSeedBtn'),
   userControls: document.getElementById('userControls'),
   userEmail: document.getElementById('userEmail'),
   unauthEmail: document.getElementById('unauthEmail'),
@@ -76,6 +90,25 @@ const el = {
   closeDeleteBtn: document.getElementById('closeDeleteBtn'),
   cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
   confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+  contactForm: document.getElementById('contactForm'),
+  cStoreName: document.getElementById('cStoreName'),
+  cAddress: document.getElementById('cAddress'),
+  cMapsName: document.getElementById('cMapsName'),
+  cMapsUrl: document.getElementById('cMapsUrl'),
+  cWhatsapp: document.getElementById('cWhatsapp'),
+  cInstagram: document.getElementById('cInstagram'),
+  cTiktok: document.getElementById('cTiktok'),
+  cFacebook: document.getElementById('cFacebook'),
+  contactErrorBox: document.getElementById('contactErrorBox'),
+  resetContactBtn: document.getElementById('resetContactBtn'),
+  saveContactBtn: document.getElementById('saveContactBtn'),
+  pvStoreName: document.getElementById('pvStoreName'),
+  pvAddress: document.getElementById('pvAddress'),
+  pvMapsName: document.getElementById('pvMapsName'),
+  pvWhatsapp: document.getElementById('pvWhatsapp'),
+  pvInstagram: document.getElementById('pvInstagram'),
+  pvTiktok: document.getElementById('pvTiktok'),
+  pvFacebook: document.getElementById('pvFacebook'),
   toast: document.getElementById('toast'),
 };
 
@@ -108,18 +141,32 @@ function showView(name) {
   el.dashboardView.hidden = name !== 'dashboard';
 }
 
-function showFormErrors(errors) {
+function switchTab(tab) {
+  const isProducts = tab === 'products';
+  el.tabProducts.classList.toggle('active', isProducts);
+  el.tabProducts.setAttribute('aria-selected', String(isProducts));
+  el.tabContact.classList.toggle('active', !isProducts);
+  el.tabContact.setAttribute('aria-selected', String(!isProducts));
+  el.productsTabPanel.hidden = !isProducts;
+  el.contactTabPanel.hidden = isProducts;
+  el.productHeadActions.hidden = !isProducts;
+  el.dashboardTitle.textContent = isProducts ? 'Manajemen Produk' : 'Pengaturan Kontak Toko';
+  el.dashboardSubtitle.textContent = isProducts
+    ? 'Kelola daftar kaos yang tampil di halaman utama toko secara langsung.'
+    : 'Edit nama toko, alamat, lokasi Google Maps, WhatsApp, dan tautan media sosial.';
+}
+
+function showErrorList(box, errors) {
   if (!errors.length) {
-    el.formErrorBox.hidden = true;
-    el.formErrorBox.replaceChildren();
+    box.hidden = true;
+    box.replaceChildren();
     return;
   }
-  el.formErrorBox.replaceChildren();
+  box.replaceChildren();
   errors.forEach((msg) => {
-    const line = createEl('div', '', `• ${msg}`);
-    el.formErrorBox.appendChild(line);
+    box.appendChild(createEl('div', '', `• ${msg}`));
   });
-  el.formErrorBox.hidden = false;
+  box.hidden = false;
 }
 
 function updateImagePreview(urlValue) {
@@ -135,6 +182,29 @@ function updateImagePreview(urlValue) {
   el.imagePreview.src = validUrl;
   el.imagePreview.hidden = false;
   el.previewPlaceholder.hidden = true;
+}
+
+function updateContactPreview() {
+  el.pvStoreName.textContent = el.cStoreName.value.trim() || '—';
+  el.pvAddress.textContent = el.cAddress.value.trim() || '—';
+  el.pvMapsName.textContent = el.cMapsName.value.trim() || '—';
+  el.pvWhatsapp.textContent = formatWhatsappDisplay(el.cWhatsapp.value);
+  el.pvInstagram.textContent = el.cInstagram.value.trim() || '—';
+  el.pvTiktok.textContent = el.cTiktok.value.trim() || '—';
+  el.pvFacebook.textContent = el.cFacebook.value.trim() || '—';
+}
+
+function fillContactForm(data) {
+  const merged = { ...DEFAULT_CONTACT, ...data };
+  el.cStoreName.value = merged.storeName ?? '';
+  el.cAddress.value = merged.address ?? '';
+  el.cMapsName.value = merged.mapsName ?? '';
+  el.cMapsUrl.value = merged.mapsUrl ?? '';
+  el.cWhatsapp.value = merged.whatsapp ?? '';
+  el.cInstagram.value = merged.instagram ?? '';
+  el.cTiktok.value = merged.tiktok ?? '';
+  el.cFacebook.value = merged.facebook ?? '';
+  updateContactPreview();
 }
 
 function updateKpis() {
@@ -155,7 +225,22 @@ function updateKpis() {
     el.kpiRange.textContent = min === max ? rupiah(min) : `${rupiah(min)} – ${rupiah(max)}`;
   }
 
-  el.seedBtn.hidden = totalCount > 0;
+  const missingDemo = getMissingDemoProducts();
+  el.seedBtn.hidden = missingDemo.length === 0;
+  el.seedBtn.textContent =
+    totalCount === 0
+      ? 'Tambah 10 Produk Demo'
+      : `Tambah Produk Demo (${missingDemo.length})`;
+  el.demoNotice.hidden = totalCount > 0;
+}
+
+function getMissingDemoProducts() {
+  const existingNames = new Set(
+    allProducts.map((p) => String(p.name ?? '').trim().toLowerCase())
+  );
+  return SEED_PRODUCTS.filter(
+    (item) => !existingNames.has(item.name.trim().toLowerCase())
+  );
 }
 
 function getFilteredProducts() {
@@ -192,7 +277,6 @@ function renderTable() {
   rows.forEach((p) => {
     const tr = document.createElement('tr');
 
-    // Product column
     const tdProd = document.createElement('td');
     const prodCell = createEl('div', 'prod-cell');
     const img = document.createElement('img');
@@ -210,12 +294,10 @@ function renderTable() {
     tdProd.appendChild(prodCell);
     tr.appendChild(tdProd);
 
-    // Badge column
     const tdBadge = document.createElement('td');
     tdBadge.appendChild(createEl('span', 'badge-tag', p.badge));
     tr.appendChild(tdBadge);
 
-    // Price column
     const tdPrice = document.createElement('td');
     tdPrice.appendChild(createEl('span', 'price-main', rupiah(p.price)));
     if (typeof p.oldPrice === 'number' && p.oldPrice > 0) {
@@ -223,12 +305,10 @@ function renderTable() {
     }
     tr.appendChild(tdPrice);
 
-    // Sort order column
     const tdSort = document.createElement('td');
     tdSort.textContent = typeof p.sortOrder === 'number' ? String(p.sortOrder) : '—';
     tr.appendChild(tdSort);
 
-    // Status toggle column
     const tdStatus = document.createElement('td');
     const statusBtn = createEl(
       'button',
@@ -241,7 +321,6 @@ function renderTable() {
     tdStatus.appendChild(statusBtn);
     tr.appendChild(tdStatus);
 
-    // Actions column
     const tdActions = createEl('td', 'col-actions');
     const actionWrap = createEl('div', 'row-actions');
 
@@ -287,13 +366,36 @@ async function fetchProducts() {
   }
 }
 
+async function fetchContactSettings() {
+  if (!db || !currentUser) return;
+  el.resetContactBtn.disabled = true;
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'contact'));
+    fillContactForm(snap.exists() ? snap.data() : DEFAULT_CONTACT);
+    showErrorList(el.contactErrorBox, []);
+  } catch (error) {
+    if (isQuotaError(error)) {
+      toast('Kuota harian Firestore tercapai. Coba lagi besok.');
+      return;
+    }
+    fillContactForm(DEFAULT_CONTACT);
+    try {
+      handleFirestoreError(error, OperationType.GET, 'settings/contact');
+    } catch {
+      // Structured error logged
+    }
+  } finally {
+    el.resetContactBtn.disabled = false;
+  }
+}
+
 function openCreateModal() {
   editingProductId = null;
   el.modalTitle.textContent = 'Tambah Produk Baru';
   el.productForm.reset();
   el.prodActive.checked = true;
   el.prodSortOrder.value = String(allProducts.length + 1);
-  showFormErrors([]);
+  showErrorList(el.formErrorBox, []);
   updateImagePreview('');
   el.productModal.hidden = false;
   el.prodName.focus();
@@ -308,11 +410,10 @@ function openEditModal(product) {
   el.prodOldPrice.value =
     typeof product.oldPrice === 'number' && product.oldPrice >= 0 ? String(product.oldPrice) : '';
   el.prodBadge.value = product.badge ?? '';
-  el.prodSortOrder.value =
-    typeof product.sortOrder === 'number' ? String(product.sortOrder) : '';
+  el.prodSortOrder.value = typeof product.sortOrder === 'number' ? String(product.sortOrder) : '';
   el.prodImage.value = product.image ?? '';
   el.prodActive.checked = Boolean(product.active);
-  showFormErrors([]);
+  showErrorList(el.formErrorBox, []);
   updateImagePreview(product.image ?? '');
   el.productModal.hidden = false;
   el.prodName.focus();
@@ -350,11 +451,11 @@ async function handleFormSubmit(e) {
   });
 
   if (!valid) {
-    showFormErrors(errors);
+    showErrorList(el.formErrorBox, errors);
     return;
   }
 
-  showFormErrors([]);
+  showErrorList(el.formErrorBox, []);
   el.saveProductBtn.disabled = true;
   el.saveProductBtn.textContent = 'Menyimpan...';
 
@@ -404,13 +505,63 @@ async function handleFormSubmit(e) {
     await fetchProducts();
   } catch (error) {
     if (isQuotaError(error)) {
-      showFormErrors(['Kuota tulis harian Firestore tercapai. Silakan coba lagi besok.']);
+      showErrorList(el.formErrorBox, ['Kuota tulis harian Firestore tercapai. Silakan coba lagi besok.']);
     } else {
-      showFormErrors(['Gagal menyimpan produk. Periksa koneksi dan izin admin Anda.']);
+      showErrorList(el.formErrorBox, ['Gagal menyimpan produk. Periksa koneksi dan izin admin Anda.']);
     }
   } finally {
     el.saveProductBtn.disabled = false;
     el.saveProductBtn.textContent = 'Simpan Produk';
+  }
+}
+
+async function handleContactSubmit(e) {
+  e.preventDefault();
+  if (!db || !currentUser) return;
+
+  const { valid, errors, data } = validateContactInput({
+    storeName: el.cStoreName.value,
+    address: el.cAddress.value,
+    mapsName: el.cMapsName.value,
+    mapsUrl: el.cMapsUrl.value,
+    whatsapp: el.cWhatsapp.value,
+    instagram: el.cInstagram.value,
+    tiktok: el.cTiktok.value,
+    facebook: el.cFacebook.value,
+  });
+
+  if (!valid) {
+    showErrorList(el.contactErrorBox, errors);
+    return;
+  }
+
+  showErrorList(el.contactErrorBox, []);
+  el.saveContactBtn.disabled = true;
+  el.saveContactBtn.textContent = 'Menyimpan...';
+
+  try {
+    const payload = {
+      ...data,
+      updatedBy: currentUser.uid,
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await setDoc(doc(db, 'settings', 'contact'), payload);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'settings/contact');
+    }
+    el.cWhatsapp.value = data.whatsapp;
+    updateContactPreview();
+    toast('Informasi kontak berhasil disimpan');
+  } catch (error) {
+    if (isQuotaError(error)) {
+      showErrorList(el.contactErrorBox, ['Kuota tulis harian Firestore tercapai. Coba lagi besok.']);
+    } else {
+      showErrorList(el.contactErrorBox, ['Gagal menyimpan kontak. Pastikan Anda login sebagai admin.']);
+    }
+  } finally {
+    el.saveContactBtn.disabled = false;
+    el.saveContactBtn.textContent = 'Simpan Info Kontak';
   }
 }
 
@@ -427,7 +578,9 @@ async function handleToggleActive(product, btn) {
     renderTable();
     toast(product.active ? 'Produk diaktifkan di toko' : 'Produk disembunyikan dari toko');
   } catch (error) {
-    toast(isQuotaError(error) ? 'Kuota tulis harian Firestore tercapai.' : 'Gagal mengubah status produk.');
+    toast(
+      isQuotaError(error) ? 'Kuota tulis harian Firestore tercapai.' : 'Gagal mengubah status produk.'
+    );
     try {
       handleFirestoreError(error, OperationType.UPDATE, path);
     } catch {
@@ -465,31 +618,37 @@ async function handleConfirmDelete() {
 
 async function handleSeedProducts(triggerBtn) {
   if (!db || !currentUser) return;
-  if (allProducts.length > 0) {
-    toast('Katalog sudah berisi produk.');
+  const toInsert = getMissingDemoProducts();
+  if (toInsert.length === 0) {
+    toast('Semua 10 produk demo sudah ada di katalog.');
     return;
   }
   triggerBtn.disabled = true;
-  const originalText = triggerBtn.textContent;
-  triggerBtn.textContent = 'Memuat produk...';
+  triggerBtn.textContent = 'Menambahkan...';
 
   try {
+    const maxSort = allProducts.reduce(
+      (max, p) => (typeof p.sortOrder === 'number' && p.sortOrder > max ? p.sortOrder : max),
+      0
+    );
     const batch = writeBatch(db);
-    SEED_PRODUCTS.forEach((item, index) => {
+    toInsert.forEach((item, index) => {
       const ref = doc(collection(db, 'products'));
       batch.set(ref, {
         ...item,
-        sortOrder: index + 1,
+        sortOrder: maxSort + index + 1,
         ownerId: currentUser.uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
     });
     await batch.commit();
-    toast('10 produk awal berhasil dimuat');
+    toast(`${toInsert.length} produk demo berhasil ditambahkan`);
     await fetchProducts();
   } catch (error) {
-    toast(isQuotaError(error) ? 'Kuota tulis harian Firestore tercapai.' : 'Gagal memuat produk awal.');
+    toast(
+      isQuotaError(error) ? 'Kuota tulis harian Firestore tercapai.' : 'Gagal memuat produk demo.'
+    );
     try {
       handleFirestoreError(error, OperationType.WRITE, 'products');
     } catch {
@@ -497,7 +656,7 @@ async function handleSeedProducts(triggerBtn) {
     }
   } finally {
     triggerBtn.disabled = false;
-    triggerBtn.textContent = originalText;
+    updateKpis();
   }
 }
 
@@ -526,14 +685,19 @@ async function handleLogout() {
 }
 
 function bindEvents() {
+  el.tabProducts.addEventListener('click', () => switchTab('products'));
+  el.tabContact.addEventListener('click', () => switchTab('contact'));
+
   el.loginBtn.addEventListener('click', handleLogin);
   el.logoutBtn.addEventListener('click', handleLogout);
   el.switchAccountBtn.addEventListener('click', async () => {
     await handleLogout();
     handleLogin();
   });
+
   el.refreshBtn.addEventListener('click', fetchProducts);
   el.seedBtn.addEventListener('click', () => handleSeedProducts(el.seedBtn));
+  el.noticeSeedBtn.addEventListener('click', () => handleSeedProducts(el.noticeSeedBtn));
   el.emptySeedBtn.addEventListener('click', () => handleSeedProducts(el.emptySeedBtn));
   el.addProductBtn.addEventListener('click', openCreateModal);
   el.emptyAddBtn.addEventListener('click', openCreateModal);
@@ -560,6 +724,18 @@ function bindEvents() {
 
   el.searchInput.addEventListener('input', renderTable);
   el.statusFilter.addEventListener('change', renderTable);
+
+  el.contactForm.addEventListener('submit', handleContactSubmit);
+  el.resetContactBtn.addEventListener('click', fetchContactSettings);
+  [
+    el.cStoreName,
+    el.cAddress,
+    el.cMapsName,
+    el.cWhatsapp,
+    el.cInstagram,
+    el.cTiktok,
+    el.cFacebook,
+  ].forEach((input) => input.addEventListener('input', updateContactPreview));
 }
 
 async function bootstrap() {
@@ -596,9 +772,9 @@ async function bootstrap() {
       }
 
       showView('dashboard');
-      await fetchProducts();
+      await Promise.all([fetchProducts(), fetchContactSettings()]);
     });
-  } catch (error) {
+  } catch {
     showView('login');
     el.loginError.textContent = 'Gagal menginisialisasi layanan Firebase.';
     el.loginError.hidden = false;

@@ -61,74 +61,186 @@
     <section id="dashboardView" hidden>
       <div class="page-head">
         <div>
-          <h1>Manajemen Produk</h1>
-          <p>Kelola daftar kaos yang tampil di halaman utama toko secara langsung.</p>
+          <h1 id="dashboardTitle">Manajemen Produk</h1>
+          <p id="dashboardSubtitle">Kelola daftar kaos yang tampil di halaman utama toko secara langsung.</p>
         </div>
-        <div class="head-actions">
-          <button id="seedBtn" class="btn btn-light" type="button" hidden>Muat 10 Produk Awal</button>
+        <div class="head-actions" id="productHeadActions">
+          <button id="seedBtn" class="btn btn-light" type="button">Tambah 10 Produk Demo</button>
           <button id="refreshBtn" class="btn btn-light" type="button">Muat Ulang</button>
           <button id="addProductBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <article class="kpi-card">
-          <span class="kpi-label">Total Produk</span>
-          <strong id="kpiTotal" class="kpi-value">0</strong>
-        </article>
-        <article class="kpi-card">
-          <span class="kpi-label">Aktif di Toko</span>
-          <strong id="kpiActive" class="kpi-value kpi-green">0</strong>
-        </article>
-        <article class="kpi-card">
-          <span class="kpi-label">Nonaktif / Draft</span>
-          <strong id="kpiInactive" class="kpi-value kpi-muted">0</strong>
-        </article>
-        <article class="kpi-card">
-          <span class="kpi-label">Rentang Harga</span>
-          <strong id="kpiRange" class="kpi-value kpi-sm">—</strong>
-        </article>
+      <div class="tab-bar" role="tablist" aria-label="Menu admin">
+        <button id="tabProducts" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="productsTabPanel">Produk</button>
+        <button id="tabContact" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="contactTabPanel">Kontak Toko</button>
       </div>
 
-      <section class="panel">
-        <div class="toolbar">
-          <div class="search-wrap">
-            <input id="searchInput" type="search" placeholder="Cari nama, deskripsi, atau label..." aria-label="Cari produk">
+      <div id="productsTabPanel" role="tabpanel" aria-labelledby="tabProducts">
+        <div id="demoNotice" class="info-banner" hidden>
+          <div>
+            <strong>Mode Demo Aktif:</strong> Database produk masih kosong, sehingga halaman utama sementara menampilkan 10 produk contoh bawaan. Klik <strong>Tambah 10 Produk Demo</strong> untuk menyimpannya ke database agar bisa diedit atau dihapus satu per satu.
           </div>
-          <div class="filter-wrap">
-            <select id="statusFilter" aria-label="Filter status produk">
-              <option value="all">Semua status</option>
-              <option value="active">Aktif</option>
-              <option value="inactive">Nonaktif</option>
-            </select>
-          </div>
+          <button id="noticeSeedBtn" class="btn btn-primary btn-sm" type="button">Tambah 10 Produk Demo</button>
         </div>
 
-        <div id="tableWrap" class="table-wrap">
-          <table class="product-table">
-            <thead>
-              <tr>
-                <th>Produk</th>
-                <th>Label</th>
-                <th>Harga</th>
-                <th>Urutan</th>
-                <th>Status</th>
-                <th class="col-actions">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="productTableBody"></tbody>
-          </table>
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Produk</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Aktif di Toko</span>
+            <strong id="kpiActive" class="kpi-value kpi-green">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Nonaktif / Draft</span>
+            <strong id="kpiInactive" class="kpi-value kpi-muted">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Rentang Harga</span>
+            <strong id="kpiRange" class="kpi-value kpi-sm">—</strong>
+          </article>
         </div>
 
-        <div id="emptyState" class="empty-state" hidden>
-          <h3>Belum ada produk ditemukan</h3>
-          <p id="emptyStateText">Klik "+ Tambah Produk" untuk membuat produk baru, atau muat 10 produk awal bawaan toko.</p>
-          <div class="state-actions">
-            <button id="emptySeedBtn" class="btn btn-light" type="button">Muat 10 Produk Awal</button>
-            <button id="emptyAddBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
+        <section class="panel">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input id="searchInput" type="search" placeholder="Cari nama, deskripsi, atau label..." aria-label="Cari produk">
+            </div>
+            <div class="filter-wrap">
+              <select id="statusFilter" aria-label="Filter status produk">
+                <option value="all">Semua status</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+              </select>
+            </div>
           </div>
+
+          <div id="tableWrap" class="table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th>Produk</th>
+                  <th>Label</th>
+                  <th>Harga</th>
+                  <th>Urutan</th>
+                  <th>Status</th>
+                  <th class="col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <h3>Belum ada produk ditemukan</h3>
+            <p id="emptyStateText">Klik "+ Tambah Produk" untuk membuat produk baru, atau muat 10 produk awal bawaan toko.</p>
+            <div class="state-actions">
+              <button id="emptySeedBtn" class="btn btn-light" type="button">Muat 10 Produk Awal</button>
+              <button id="emptyAddBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="contactTabPanel" role="tabpanel" aria-labelledby="tabContact" hidden>
+        <div class="contact-admin-grid">
+          <section class="panel contact-form-panel">
+            <div class="panel-head">
+              <h2>Informasi Menu Kontak</h2>
+              <p>Semua perubahan di sini akan langsung tampil pada menu Kontak dan tombol WhatsApp di website.</p>
+            </div>
+            <form id="contactForm" class="contact-admin-form" novalidate>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="cStoreName">Nama toko *</label>
+                  <input id="cStoreName" maxlength="100" placeholder="RuangSablon Studio" required>
+                </div>
+
+                <div class="field full">
+                  <label for="cAddress">Alamat toko *</label>
+                  <textarea id="cAddress" maxlength="300" placeholder="Jl. Slamet Riyadi No. 120, Surakarta..." required></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="cMapsName">Nama di Google Maps *</label>
+                  <input id="cMapsName" maxlength="120" placeholder="RuangSablon — Kaos Custom Surakarta" required>
+                </div>
+
+                <div class="field">
+                  <label for="cMapsUrl">Link Google Maps (opsional)</label>
+                  <input id="cMapsUrl" type="url" maxlength="500" placeholder="https://maps.google.com/...">
+                </div>
+
+                <div class="field">
+                  <label for="cWhatsapp">Nomor WhatsApp *</label>
+                  <input id="cWhatsapp" type="tel" maxlength="20" placeholder="6281234567890 atau 0812..." required>
+                </div>
+
+                <div class="field">
+                  <label for="cInstagram">Instagram *</label>
+                  <input id="cInstagram" maxlength="150" placeholder="@ruangsablon.id atau URL" required>
+                </div>
+
+                <div class="field">
+                  <label for="cTiktok">TikTok *</label>
+                  <input id="cTiktok" maxlength="150" placeholder="@ruangsablon.id atau URL" required>
+                </div>
+
+                <div class="field">
+                  <label for="cFacebook">Facebook *</label>
+                  <input id="cFacebook" maxlength="150" placeholder="RuangSablon Official atau URL" required>
+                </div>
+              </div>
+
+              <div id="contactErrorBox" class="form-errors" hidden></div>
+
+              <div class="contact-form-actions">
+                <button id="resetContactBtn" class="btn btn-light" type="button">Muat Ulang Data</button>
+                <button id="saveContactBtn" class="btn btn-primary" type="submit">Simpan Info Kontak</button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="panel preview-panel">
+            <div class="panel-head">
+              <h2>Pratinjau di Website</h2>
+              <p>Tampilan ringkas kartu Kontak yang dilihat pengunjung.</p>
+            </div>
+            <div class="contact-preview-body">
+              <div class="preview-item">
+                <span class="preview-label">Nama Toko</span>
+                <strong id="pvStoreName">—</strong>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Alamat Toko</span>
+                <span id="pvAddress">—</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Google Maps</span>
+                <span id="pvMapsName">—</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">WhatsApp</span>
+                <span id="pvWhatsapp">—</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Instagram</span>
+                <span id="pvInstagram">—</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">TikTok</span>
+                <span id="pvTiktok">—</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Facebook</span>
+                <span id="pvFacebook">—</span>
+              </div>
+            </div>
+          </aside>
         </div>
-      </section>
+      </div>
     </section>
   </main>
 

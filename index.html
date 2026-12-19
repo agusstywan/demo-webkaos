@@ -83,6 +83,28 @@
     .order-banner{background:linear-gradient(115deg,#102b50,#174e83);color:white;border-radius:25px;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:25px}
     .order-banner h2{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.order-banner p{color:#d2e1f2;margin:0;font-size:14px}
     .order-banner .btn{background:white;color:var(--navy);white-space:nowrap}
+    .contact{background:var(--paper)}
+    .contact-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+    .contact-card{background:white;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 8px 24px rgba(16,43,80,.04)}
+    .contact-card h3{margin:0 0 18px;font-size:18px;color:var(--navy);letter-spacing:-.4px}
+    .contact-item{padding:12px 0;border-bottom:1px solid #f0f4f8}
+    .contact-item:last-of-type{border-bottom:0;padding-bottom:0}
+    .contact-label{display:block;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.5px;color:#78869a;margin-bottom:5px}
+    .contact-value{font-size:14px;line-height:1.6;color:var(--ink);font-weight:600;margin:0}
+    .contact-card-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+    .social-list{display:flex;flex-direction:column;gap:11px}
+    .social-link{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#fafcff;transition:.18s}
+    .social-link:hover{border-color:#bfd6ec;background:#f1f7fd;transform:translateY(-1px)}
+    .social-meta{display:flex;align-items:center;gap:12px;min-width:0}
+    .social-icon{width:38px;height:38px;border-radius:11px;background:#eaf3fc;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+    .social-icon.wa{background:#e7f6ee;color:#168d58}
+    .social-icon.ig{background:#fceef4;color:#c13584}
+    .social-icon.tt{background:#f0f2f5;color:#111827}
+    .social-icon.fb{background:#e8f0fe;color:#1877f2}
+    .social-name{display:block;font-size:11px;font-weight:750;color:#78869a;text-transform:uppercase;letter-spacing:.4px}
+    .social-handle{display:block;font-size:14px;font-weight:750;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .social-arrow{color:var(--blue);font-weight:800;font-size:15px}
+    @media(max-width:900px){.contact-grid{grid-template-columns:1fr}}
     footer{background:#0c203b;color:#d5e1ef;padding:38px 0 24px}
     .footer-row{display:flex;justify-content:space-between;gap:25px;align-items:flex-start}
     .footer-brand{color:white}.footer-copy{font-size:12px;color:#a9bbcf;line-height:1.7;max-width:360px;margin-top:12px}
@@ -161,6 +183,7 @@
         <a href="#produk" onclick="closeMobileMenu()">Produk</a>
         <a href="#keunggulan" onclick="closeMobileMenu()">Keunggulan</a>
         <a href="#cara-pesan" onclick="closeMobileMenu()">Cara Pesan</a>
+        <a href="#kontak" onclick="closeMobileMenu()">Kontak</a>
       </nav>
       <div class="nav-actions">
         <button class="cart-btn" type="button" onclick="openCart()" aria-label="Buka keranjang">🛒 Keranjang <span class="cart-count" id="cartCount">0</span></button>
@@ -232,13 +255,88 @@
         </div>
       </div>
     </section>
+    <section class="contact" id="kontak">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Kontak toko</div>
+          <h2>Kunjungi atau Hubungi Kami</h2>
+          <p>Silakan datang langsung ke toko atau hubungi kami lewat WhatsApp dan media sosial resmi.</p>
+        </div>
+        <div class="contact-grid">
+          <article class="contact-card">
+            <h3>Informasi Toko &amp; Lokasi</h3>
+            <div class="contact-item">
+              <span class="contact-label">Nama Toko</span>
+              <p class="contact-value" id="contactStoreName">RuangSablon Studio</p>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Alamat Toko</span>
+              <p class="contact-value" id="contactAddress">Jl. Slamet Riyadi No. 120, Laweyan, Surakarta, Jawa Tengah 57141</p>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Nama di Google Maps</span>
+              <p class="contact-value" id="contactMapsName">RuangSablon — Kaos Custom Surakarta</p>
+            </div>
+            <div class="contact-card-actions">
+              <a class="btn btn-primary" id="contactMapsLink" href="https://www.google.com/maps/search/?api=1&query=RuangSablon%20Surakarta" target="_blank" rel="noopener noreferrer">Buka di Google Maps <span>↗</span></a>
+            </div>
+          </article>
+
+          <article class="contact-card">
+            <h3>WhatsApp &amp; Media Sosial</h3>
+            <div class="social-list">
+              <a class="social-link" id="contactWhatsappLink" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
+                <span class="social-meta">
+                  <span class="social-icon wa">WA</span>
+                  <span>
+                    <span class="social-name">WhatsApp</span>
+                    <span class="social-handle" id="contactWhatsapp">+62 812-3456-7890</span>
+                  </span>
+                </span>
+                <span class="social-arrow">↗</span>
+              </a>
+              <a class="social-link" id="contactInstagramLink" href="https://www.instagram.com/ruangsablon.id/" target="_blank" rel="noopener noreferrer">
+                <span class="social-meta">
+                  <span class="social-icon ig">IG</span>
+                  <span>
+                    <span class="social-name">Instagram</span>
+                    <span class="social-handle" id="contactInstagram">@ruangsablon.id</span>
+                  </span>
+                </span>
+                <span class="social-arrow">↗</span>
+              </a>
+              <a class="social-link" id="contactTiktokLink" href="https://www.tiktok.com/@ruangsablon.id" target="_blank" rel="noopener noreferrer">
+                <span class="social-meta">
+                  <span class="social-icon tt">TT</span>
+                  <span>
+                    <span class="social-name">TikTok</span>
+                    <span class="social-handle" id="contactTiktok">@ruangsablon.id</span>
+                  </span>
+                </span>
+                <span class="social-arrow">↗</span>
+              </a>
+              <a class="social-link" id="contactFacebookLink" href="https://www.facebook.com/search/top?q=RuangSablon%20Official" target="_blank" rel="noopener noreferrer">
+                <span class="social-meta">
+                  <span class="social-icon fb">FB</span>
+                  <span>
+                    <span class="social-name">Facebook</span>
+                    <span class="social-handle" id="contactFacebook">RuangSablon Official</span>
+                  </span>
+                </span>
+                <span class="social-arrow">↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="container">
       <div class="footer-row">
         <div><a class="brand footer-brand" href="#"><span class="brand-mark">R</span><span>ruang<span style="color:#70b8f4">sablon.</span></span></a><p class="footer-copy">Partner kaos custom untuk ide, komunitas, dan brand kamu. Desain bebas, proses mudah, hasil penuh cerita.</p></div>
-        <div class="footer-links"><a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a><a href="#cara-pesan">Cara Pesan</a><a href="#" onclick="openCheckoutFromHero();return false">Hubungi Kami</a><a href="/admin">Admin</a></div>
+        <div class="footer-links"><a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a><a href="#cara-pesan">Cara Pesan</a><a href="#kontak">Kontak</a><a href="#" onclick="openCheckoutFromHero();return false">Hubungi Kami</a><a href="/admin">Admin</a></div>
       </div>
       <div class="copyright">© 2026 RuangSablon. Demo landing page toko online.</div>
     </div>

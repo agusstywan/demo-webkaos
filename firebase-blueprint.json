@@ -77,6 +77,87 @@
         "updatedAt"
       ]
     },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Store contact info and social links shown in the Kontak menu and managed from the Admin dashboard.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "description": "Public store name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "description": "Full physical address of the store.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "mapsName": {
+          "type": "string",
+          "description": "Store listing name on Google Maps.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mapsUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional direct HTTPS link to the Google Maps pin.",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://[^\\s]+$"
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "WhatsApp phone number in international digit-only format (e.g. 6281234567890).",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "instagram": {
+          "type": "string",
+          "description": "Instagram handle or HTTPS profile URL.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "tiktok": {
+          "type": "string",
+          "description": "TikTok handle or HTTPS profile URL.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "facebook": {
+          "type": "string",
+          "description": "Facebook page name, handle, or HTTPS URL.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last saved contact settings.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "storeName",
+        "address",
+        "mapsName",
+        "whatsapp",
+        "instagram",
+        "tiktok",
+        "facebook",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
     "AdminUser": {
       "title": "AdminUser",
       "description": "Authorized admin role document keyed by Firebase Auth UID.",
@@ -114,6 +195,10 @@
     "/products/{productId}": {
       "schema": { "$ref": "#/entities/Product" },
       "description": "Publicly readable catalog of active products; full CRUD restricted to verified admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Store settings document at /settings/contact readable publicly and editable only by verified admins."
     },
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminUser" },

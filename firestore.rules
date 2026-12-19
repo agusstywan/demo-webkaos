@@ -91,6 +91,58 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidContactSettings(data) {
+      return data.keys().hasAll([
+          'storeName',
+          'address',
+          'mapsName',
+          'whatsapp',
+          'instagram',
+          'tiktok',
+          'facebook',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'storeName',
+          'address',
+          'mapsName',
+          'mapsUrl',
+          'whatsapp',
+          'instagram',
+          'tiktok',
+          'facebook',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.storeName is string
+        && data.storeName.size() >= 1
+        && data.storeName.size() <= 100
+        && data.address is string
+        && data.address.size() >= 1
+        && data.address.size() <= 300
+        && data.mapsName is string
+        && data.mapsName.size() >= 1
+        && data.mapsName.size() <= 120
+        && (!('mapsUrl' in data) || data.mapsUrl == null || data.mapsUrl == '' || (data.mapsUrl is string && data.mapsUrl.size() >= 10 && data.mapsUrl.size() <= 500 && data.mapsUrl.matches('^https://[^\\s]+$')))
+        && data.whatsapp is string
+        && data.whatsapp.size() >= 8
+        && data.whatsapp.size() <= 20
+        && data.whatsapp.matches('^[0-9]+$')
+        && data.instagram is string
+        && data.instagram.size() >= 1
+        && data.instagram.size() <= 150
+        && data.tiktok is string
+        && data.tiktok.size() >= 1
+        && data.tiktok.size() <= 150
+        && data.facebook is string
+        && data.facebook.size() >= 1
+        && data.facebook.size() <= 150
+        && data.updatedBy is string
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
     function isValidAdminUser(data) {
       return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
         && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
@@ -135,6 +187,40 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(productId)
         && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      // Public contact info readable only at /settings/contact; no listing of settings collection.
+      allow get: if settingId == 'contact';
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && settingId == 'contact'
+        && isValidContactSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isValidContactSettings(incoming())
+        && isVerifiedUser()
+        && settingId == 'contact'
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'storeName',
+          'address',
+          'mapsName',
+          'mapsUrl',
+          'whatsapp',
+          'instagram',
+          'tiktok',
+          'facebook',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
     }
 
     match /admins/{userId} {

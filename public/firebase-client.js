@@ -42,8 +42,31 @@ export const PRODUCT_CONSTRAINTS = {
   idPattern: '^[a-zA-Z0-9_\\-]+$',
 };
 
+export const CONTACT_CONSTRAINTS = {
+  storeName: { minLength: 1, maxLength: 100 },
+  address: { minLength: 1, maxLength: 300 },
+  mapsName: { minLength: 1, maxLength: 120 },
+  mapsUrl: { minLength: 10, maxLength: 500 },
+  whatsapp: { minLength: 8, maxLength: 20, pattern: '^[0-9]+$' },
+  instagram: { minLength: 1, maxLength: 150 },
+  tiktok: { minLength: 1, maxLength: 150 },
+  facebook: { minLength: 1, maxLength: 150 },
+};
+
+export const DEFAULT_CONTACT = {
+  storeName: 'RuangSablon Studio',
+  address: 'Jl. Slamet Riyadi No. 120, Laweyan, Surakarta, Jawa Tengah 57141',
+  mapsName: 'RuangSablon — Kaos Custom Surakarta',
+  mapsUrl: '',
+  whatsapp: '6281234567890',
+  instagram: '@ruangsablon.id',
+  tiktok: '@ruangsablon.id',
+  facebook: 'RuangSablon Official',
+};
+
 export const IMAGE_URL_REGEX = new RegExp(PRODUCT_CONSTRAINTS.image.pattern);
 export const VALID_ID_REGEX = new RegExp(PRODUCT_CONSTRAINTS.idPattern);
+export const WHATSAPP_REGEX = new RegExp(CONTACT_CONSTRAINTS.whatsapp.pattern);
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
@@ -343,6 +366,144 @@ export function validateProductInput(raw) {
       image: image.slice(0, PRODUCT_CONSTRAINTS.image.maxLength),
       active,
       sortOrder,
+    },
+  };
+}
+
+export function normalizeWhatsapp(raw) {
+  const digits = String(raw ?? '').replace(/\D+/g, '');
+  if (digits.startsWith('0')) {
+    return `62${digits.slice(1)}`;
+  }
+  return digits;
+}
+
+export function formatWhatsappDisplay(raw) {
+  const digits = normalizeWhatsapp(raw);
+  if (!digits) return '-';
+  if (digits.startsWith('62') && digits.length >= 10) {
+    const rest = digits.slice(2);
+    return `+62 ${rest.slice(0, 3)}-${rest.slice(3, 7)}-${rest.slice(7)}`.replace(/-$/, '');
+  }
+  return `+${digits}`;
+}
+
+export function buildMapsUrl(mapsName, address, explicitUrl) {
+  const safeExplicit = safeImageUrl(explicitUrl);
+  if (safeExplicit) return safeExplicit;
+  const queryText = `${String(mapsName ?? '').trim()} ${String(address ?? '').trim()}`.trim();
+  if (!queryText) return 'https://www.google.com/maps';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryText)}`;
+}
+
+export function buildSocialUrl(platform, value) {
+  const trimmed = String(value ?? '').trim();
+  if (!trimmed) return '#kontak';
+  const asUrl = safeImageUrl(trimmed);
+  if (asUrl) return asUrl;
+  const handle = trimmed.replace(/^@+/, '').trim();
+  if (!handle) return '#kontak';
+  if (platform === 'instagram') {
+    return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+  }
+  if (platform === 'tiktok') {
+    return `https://www.tiktok.com/@${encodeURIComponent(handle)}`;
+  }
+  if (platform === 'facebook') {
+    if (/\s/.test(handle)) {
+      return `https://www.facebook.com/search/top?q=${encodeURIComponent(handle)}`;
+    }
+    return `https://www.facebook.com/${encodeURIComponent(handle)}`;
+  }
+  return '#kontak';
+}
+
+export function validateContactInput(raw) {
+  const errors = [];
+
+  const storeName = typeof raw.storeName === 'string' ? raw.storeName.trim() : '';
+  if (
+    storeName.length < CONTACT_CONSTRAINTS.storeName.minLength ||
+    storeName.length > CONTACT_CONSTRAINTS.storeName.maxLength
+  ) {
+    errors.push(`Nama toko wajib diisi (maks. ${CONTACT_CONSTRAINTS.storeName.maxLength} karakter).`);
+  }
+
+  const address = typeof raw.address === 'string' ? raw.address.trim() : '';
+  if (
+    address.length < CONTACT_CONSTRAINTS.address.minLength ||
+    address.length > CONTACT_CONSTRAINTS.address.maxLength
+  ) {
+    errors.push(`Alamat toko wajib diisi (maks. ${CONTACT_CONSTRAINTS.address.maxLength} karakter).`);
+  }
+
+  const mapsName = typeof raw.mapsName === 'string' ? raw.mapsName.trim() : '';
+  if (
+    mapsName.length < CONTACT_CONSTRAINTS.mapsName.minLength ||
+    mapsName.length > CONTACT_CONSTRAINTS.mapsName.maxLength
+  ) {
+    errors.push(`Nama di Google Maps wajib diisi (maks. ${CONTACT_CONSTRAINTS.mapsName.maxLength} karakter).`);
+  }
+
+  const mapsUrlRaw = typeof raw.mapsUrl === 'string' ? raw.mapsUrl.trim() : '';
+  let mapsUrl = '';
+  if (mapsUrlRaw) {
+    if (
+      mapsUrlRaw.length < CONTACT_CONSTRAINTS.mapsUrl.minLength ||
+      mapsUrlRaw.length > CONTACT_CONSTRAINTS.mapsUrl.maxLength ||
+      !safeImageUrl(mapsUrlRaw)
+    ) {
+      errors.push('Link Google Maps (opsional) harus diawali https:// tanpa spasi.');
+    } else {
+      mapsUrl = mapsUrlRaw;
+    }
+  }
+
+  const whatsapp = normalizeWhatsapp(raw.whatsapp);
+  if (
+    whatsapp.length < CONTACT_CONSTRAINTS.whatsapp.minLength ||
+    whatsapp.length > CONTACT_CONSTRAINTS.whatsapp.maxLength ||
+    !WHATSAPP_REGEX.test(whatsapp)
+  ) {
+    errors.push('Nomor WhatsApp wajib berisi 8–20 digit angka (contoh: 6281234567890 atau 081234567890).');
+  }
+
+  const instagram = typeof raw.instagram === 'string' ? raw.instagram.trim() : '';
+  if (
+    instagram.length < CONTACT_CONSTRAINTS.instagram.minLength ||
+    instagram.length > CONTACT_CONSTRAINTS.instagram.maxLength
+  ) {
+    errors.push(`Instagram wajib diisi (maks. ${CONTACT_CONSTRAINTS.instagram.maxLength} karakter).`);
+  }
+
+  const tiktok = typeof raw.tiktok === 'string' ? raw.tiktok.trim() : '';
+  if (
+    tiktok.length < CONTACT_CONSTRAINTS.tiktok.minLength ||
+    tiktok.length > CONTACT_CONSTRAINTS.tiktok.maxLength
+  ) {
+    errors.push(`TikTok wajib diisi (maks. ${CONTACT_CONSTRAINTS.tiktok.maxLength} karakter).`);
+  }
+
+  const facebook = typeof raw.facebook === 'string' ? raw.facebook.trim() : '';
+  if (
+    facebook.length < CONTACT_CONSTRAINTS.facebook.minLength ||
+    facebook.length > CONTACT_CONSTRAINTS.facebook.maxLength
+  ) {
+    errors.push(`Facebook wajib diisi (maks. ${CONTACT_CONSTRAINTS.facebook.maxLength} karakter).`);
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    data: {
+      storeName: storeName.slice(0, CONTACT_CONSTRAINTS.storeName.maxLength),
+      address: address.slice(0, CONTACT_CONSTRAINTS.address.maxLength),
+      mapsName: mapsName.slice(0, CONTACT_CONSTRAINTS.mapsName.maxLength),
+      mapsUrl,
+      whatsapp,
+      instagram: instagram.slice(0, CONTACT_CONSTRAINTS.instagram.maxLength),
+      tiktok: tiktok.slice(0, CONTACT_CONSTRAINTS.tiktok.maxLength),
+      facebook: facebook.slice(0, CONTACT_CONSTRAINTS.facebook.maxLength),
     },
   };
 }
